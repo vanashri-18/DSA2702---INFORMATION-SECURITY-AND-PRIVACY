@@ -1,0 +1,19 @@
+from cryptography.hazmat.primitives.asymmetric import rsa, padding
+from cryptography.hazmat.primitives import hashes
+
+private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+public_key = private_key.public_key()
+oaep = padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()),
+                    algorithm=hashes.SHA256(), label=None)
+
+message = b"Session key: 9f3a7c21"
+ciphertext = public_key.encrypt(message, oaep)
+print("Key size       :", private_key.key_size, "bits")
+print("Ciphertext     :", ciphertext.hex()[:48] + "...", f"({len(ciphertext)} bytes)")
+print("Decrypted      :", private_key.decrypt(ciphertext, oaep).decode())
+
+other_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+try:
+    other_key.decrypt(ciphertext, oaep)
+except ValueError:
+    print("Wrong key      : decryption FAILED")
