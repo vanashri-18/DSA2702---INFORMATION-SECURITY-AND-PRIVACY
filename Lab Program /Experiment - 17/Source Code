@@ -1,0 +1,21 @@
+from cryptography.hazmat.primitives.asymmetric import rsa, padding
+from cryptography.hazmat.primitives import hashes
+from cryptography.exceptions import InvalidSignature
+
+private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+public_key = private_key.public_key()
+pss = padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.MAX_LENGTH)
+
+document = b"I agree to pay Rs. 10,000 on 01-Jan."
+signature = private_key.sign(document, pss, hashes.SHA256())
+print("Signature (hex):", signature.hex()[:48] + "...")
+
+def check(doc):
+    try:
+        public_key.verify(signature, doc, pss, hashes.SHA256())
+        return "VALID"
+    except InvalidSignature:
+        return "INVALID"
+
+print("Original document:", check(document))
+print("Altered document :", check(b"I agree to pay Rs. 90,000 on 01-Jan."))
