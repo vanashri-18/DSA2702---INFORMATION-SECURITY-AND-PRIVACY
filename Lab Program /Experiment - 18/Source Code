@@ -1,0 +1,22 @@
+import math, string
+
+COMMON = {"password", "123456", "qwerty", "admin", "letmein", "welcome1"}
+
+def evaluate(pw):
+    pools = [(string.ascii_lowercase, 26), (string.ascii_uppercase, 26),
+             (string.digits, 10), (string.punctuation, 32)]
+    size = sum(n for chars, n in pools if any(c in chars for c in pw))
+    entropy = len(pw) * math.log2(size) if size else 0
+    tips = []
+    if len(pw) < 12: tips.append("use at least 12 characters")
+    if not any(c.isupper() for c in pw): tips.append("add upper-case letters")
+    if not any(c.isdigit() for c in pw): tips.append("add digits")
+    if not any(c in string.punctuation for c in pw): tips.append("add symbols")
+    if pw.lower() in COMMON:
+        return "Weak", 0, ["this is a very common password"]
+    level = "Strong" if entropy >= 70 and not tips else "Moderate" if entropy >= 45 else "Weak"
+    return level, entropy, tips
+
+for pw in ["password", "Summer2024", "Tr!9#qL2$vB8mZ"]:
+    level, bits, tips = evaluate(pw)
+    print(f"{pw:<16} {level:<9} entropy = {bits:5.1f} bits   tips: {', '.join(tips) or 'none'}")
